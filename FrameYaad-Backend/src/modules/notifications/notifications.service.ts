@@ -119,11 +119,6 @@ export const deleteNotification = async (
   userId: string,
   role: UserRole,
 ): Promise<void> => {
-  if(role===UserRole.CUSTOMER)throw new ApiError(403,'Customer notifications cannot be deleted.','FORBIDDEN');
-  const result = await prisma.notification.deleteMany({
-    where: { id, ...audienceWhere(userId, role) },
-  });
-  if (result.count === 0) {
-    throw new ApiError(404, "Notification was not found", "NOTIFICATION_NOT_FOUND");
-  }
+  void id; void userId; void role;
+  throw new ApiError(403, 'Notifications are preserved and cannot be deleted.', 'FORBIDDEN');
 };
