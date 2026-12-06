@@ -98,6 +98,7 @@ export const logout: RequestHandler = async (request, response) => {
 
 export const me: RequestHandler = (request, response) => {
   const auth = requireAuth(request);
+  response.setHeader('Cache-Control', 'no-store');
   response.status(200).json({ success: true, data: { user: auth.user } });
 };
 

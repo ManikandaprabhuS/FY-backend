@@ -237,9 +237,9 @@ export const confirmCustomerSession = async (tokens: {access_token:string;refres
 };
 
 export const logout = async (accessToken?: string): Promise<void> => {
-  if (!accessToken) return;
+  if (!accessToken) throw new ApiError(401, 'Please sign in to revoke all sessions.', 'AUTHENTICATION_REQUIRED');
   const { error } = await supabaseAdmin.auth.admin.signOut(accessToken, "global");
-  if (error && error.status !== 401) {
+  if (error) {
     throw new ApiError(502, "Session could not be revoked", "LOGOUT_FAILED");
   }
 };
