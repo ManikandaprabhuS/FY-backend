@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {isAdultBirthDate,ADULT_REGISTRATION_MESSAGE} from '../../utils/registration-age';
 
 import { MINIMUM_PASSWORD_LENGTH } from "../../constants/auth";
 import { phoneSchema, plainText } from "../../utils/input-schemas";
@@ -27,6 +28,8 @@ export const registrationSchema = z.object({
 }).strict();
 
 export const customerRegistrationSchema = registrationSchema.extend({
+  phoneNumber: phoneSchema,
+  dateOfBirth: z.string().refine(value=>isAdultBirthDate(value),ADULT_REGISTRATION_MESSAGE),
   gender: z.enum(["MALE", "FEMALE"]),
 }).strict();
 

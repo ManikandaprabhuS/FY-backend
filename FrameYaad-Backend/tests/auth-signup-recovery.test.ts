@@ -24,7 +24,7 @@ vi.mock("../src/modules/notifications/notification-events.service", () => ({ cre
 import { registerCustomer,confirmCustomerSession } from "../src/modules/auth/auth.service";
 import {env} from '../src/config/env';
 
-const input = { name: "New Customer", email: "new@example.com", password: "Password123!", gender: "FEMALE" as const };
+const input = { name: "New Customer", email: "new@example.com", password: "Password123!", gender: "FEMALE" as const, dateOfBirth:'1990-01-01', phoneNumber:'9876543210' };
 const user = { id: "11111111-1111-4111-8111-111111111111", email: input.email, identities: [{ id: "identity-1" }] };
 
 beforeEach(() => {
@@ -42,7 +42,7 @@ beforeEach(() => {
 describe("signup duplicate detection", () => {
   it('uses the existing frontend environment for the confirmation callback without changing metadata',async()=>{
     await registerCustomer(input);
-    expect(mocks.signUp).toHaveBeenCalledWith({email:input.email,password:input.password,options:{emailRedirectTo:new URL('/auth/callback',env.FRONTEND_URL).href,data:{name:input.name,gender:input.gender}}});
+    expect(mocks.signUp).toHaveBeenCalledWith({email:input.email,password:input.password,options:{emailRedirectTo:new URL('/auth/callback',env.FRONTEND_URL).href,data:{name:input.name,gender:input.gender,dateOfBirth:input.dateOfBirth}}});
   });
   it("rejects an exact email match without calling signup", async () => {
     mocks.findUser.mockResolvedValue({ id: user.id });

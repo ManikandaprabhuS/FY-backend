@@ -78,7 +78,7 @@ export const registerCustomer = async (input: CustomerRegistrationInput): Promis
   const { data, error } = await client.auth.signUp({
     email: input.email,
     password: input.password,
-    options: { emailRedirectTo: new URL('/auth/callback', env.FRONTEND_URL).href, data: { name: input.name, gender: input.gender } },
+    options: { emailRedirectTo: new URL('/auth/callback', env.FRONTEND_URL).href, data: { name: input.name, gender: input.gender, dateOfBirth: input.dateOfBirth } },
   });
 
   if (error) {

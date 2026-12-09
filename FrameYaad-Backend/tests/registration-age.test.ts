@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';
+import {isAdultBirthDate,latestAdultBirthDate} from '../src/utils/registration-age';
+import {customerRegistrationSchema,loginSchema} from '../src/modules/auth/auth.schemas';
+describe('customer account age eligibility',()=>{
+ it('requires name, email and phone for signup',()=>{const valid={name:'Test Customer',email:'test@example.com',password:'TestPassword123!',gender:'MALE',dateOfBirth:'1990-01-01',phoneNumber:'9876543210'};for(const key of ['name','email','phoneNumber']){expect(customerRegistrationSchema.safeParse({...valid,[key]:''}).success).toBe(false);const missing={...valid};delete missing[key as keyof typeof missing];expect(customerRegistrationSchema.safeParse(missing).success).toBe(false);}});
+ const now=new Date('2026-12-09T06:00:00Z');
+ it('accepts exactly 18 and older, rejects one day too young and future dates',()=>{expect(latestAdultBirthDate(now)).toBe('2008-12-09');expect(isAdultBirthDate('2008-12-09',now)).toBe(true);expect(isAdultBirthDate('1990-01-01',now)).toBe(true);for(const value of ['2008-12-10','2010-01-01','2030-01-01','','2000-02-30','2001-02-29'])expect(isAdultBirthDate(value,now)).toBe(false);});
+ it('uses calendar boundaries, leap years and India midnight',()=>{expect(latestAdultBirthDate(new Date('2026-12-08T19:00:00Z'))).toBe('2008-12-09');expect(isAdultBirthDate('2008-02-29',new Date('2026-02-28T06:00:00Z'))).toBe(false);expect(isAdultBirthDate('2008-02-29',new Date('2026-03-01T06:00:00Z'))).toBe(true);});
+ it('requires DOB server-side without changing login validation',()=>{const input={name:'Test Customer',email:'age-test@example.com',password:'TestPassword123!',gender:'MALE',phoneNumber:'9876543210'};expect(customerRegistrationSchema.safeParse(input).success).toBe(false);expect(customerRegistrationSchema.safeParse({...input,dateOfBirth:'2020-01-01'}).success).toBe(false);expect(customerRegistrationSchema.safeParse({...input,dateOfBirth:'1990-01-01', phoneNumber:'9876543210'}).success).toBe(true);expect(loginSchema.safeParse({email:input.email,password:input.password}).success).toBe(true);});
+});
